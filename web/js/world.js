@@ -100,6 +100,63 @@ window.WORLD = (() => {
   }
 
   const ROOMS = {
+    nightshop: {
+      name: '별밤24 · 매장', W: 11, D: 8, spawn: [1.8, 2.5],
+      build(state) {
+        root.add(shell(11, 8, { floor: 0xc6d0d1, wall: 0x929eab, plate: '별밤24 · 새벽 근무' }));
+        const navy = 0x203750, trim = 0x2e8d83, light = 0xdaf5f8;
+        root.add(box(10.9, 0.24, 0.22, trim, 0, 2.62, -3.86));
+        root.add(plane(3.7, 0.59, textTex([['별밤 24', 66, '#fcf6c5']], { bg: '#142b46', w: 440, h: 120, pad: 24 }), 1.55, 2.3, -3.85, 0, { glow: 0.7 }));
+        root.add(box(3, 2.45, 0.05, 0x152941, -3.0, 0.35, -3.84));
+        for (let j = 0; j < 10; j++) {
+          const x = -4.2 + j * 0.27;
+          root.add(box(0.045, 0.1 + (j % 3) * 0.1, 0.025, 0xffcf8c, x, 1.18 + (j % 4) * 0.15, -3.80, { e: 0xffa857, ei: 0.45 }));
+        }
+        function fixture(id, name, x, z, stand, meshes, panel) {
+          interact({ id, name, at: [x, z], stand, my: 1.65, act: panel ? 'panel' : 'examine', panel }, meshes);
+        }
+        root.add(box(3.7, 1.0, 0.85, navy, -1.05, 0, -2.24), box(3.8, 0.09, 0.93, 0xe5edea, -1.05, 1.0, -2.24));
+        collide(-1.05, -2.24, 3.8, 0.93);
+        fixture('shiftlog', '인수인계표', 0.45, -2.1, [0.62, -1.38], [box(0.45, 0.035, 0.32, 0xfff4dc, 0.45, 1.1, -2.1)]);
+        fixture('callowner', '계산대 전화', -0.25, -2.12, [-0.25, -1.38], [
+          box(0.36, 0.12, 0.34, 0x52606d, -0.25, 1.1, -2.12),
+          box(0.33, 0.06, 0.09, 0x182632, -0.25, 1.22, -2.12),
+        ]);
+        fixture('monitor', '매장 CCTV', -1, -2.25, [-0.95, -1.34], [
+          box(0.58, 0.38, 0.09, 0x16252e, -1, 1.19, -2.25),
+          plane(0.49, 0.3, textTex([['CAM 01', 35, '#96eece']], { bg: '#173936' }), -1, 1.39, -2.19, 0, { glow: 0.5 }),
+        ], 'cctv');
+        fixture('terminal', '택배 단말기', -1.72, -2.14, [-1.62, -1.34], [box(0.36, 0.25, 0.25, 0x547e80, -1.72, 1.11, -2.14)], 'records');
+        const parcel = box(0.43, 0.08, 0.32, 0xbac9ce, -2.45, 1.1, -2.08);
+        fixture('parcel', '반품 선반', -2.45, -2.08, [-2.4, -1.34], [parcel, box(0.17, 0.012, 0.13, 0xfff9e4, -2.45, 1.18, -2.08)]);
+        if (state) {
+          const [x, z, y] = state === 'before' ? [-2.0, -2.08, 1.1] : [-3.15, -1.65, 0.73];
+          root.add(box(0.39, 0.07, 0.27, 0xcbd6dd, x, y, z), box(0.1, 0.01, 0.13, 0xe92c37, x + 0.115, y + 0.07, z));
+        }
+        if (state) {
+          root.add(box(0.65, 0.69, 0.56, trim, -3.15, 0, -1.65),
+            plane(0.28, 0.23, textTex([['3', 66, '#ffffff']], { bg: '#216c65', w: 120, h: 100, pad: 24 }), -3.15, 0.42, -1.36));
+        }
+        function shelf(x, z, fridge) {
+          root.add(box(2.66, 2.17, 0.42, fridge ? navy : 0x7a8994, x, 0, z - 0.14));
+          const colors = [0xeb7f70, 0xdab966, 0x63a89d, 0x8ca8d6, 0xf1e2d1, 0xac839d];
+          for (let row = 0; row < 4; row++) {
+            const y = 0.23 + row * 0.46;
+            root.add(box(2.78, 0.07, 0.62, fridge ? light : 0xf4e9d1, x, y, z + 0.1));
+            for (let n = 0; n < 9; n++) {
+              root.add(box(0.2, 0.23 + (n % 3) * 0.034, 0.19, colors[(n + 2 * row) % colors.length], x - 1.13 + n * 0.28, y + 0.08, z + 0.17));
+            }
+          }
+          if (fridge) root.add(box(2.64, 0.07, 0.06, light, x, 2.12, z + 0.44, { e: 0x9bf8ff, ei: 0.8 }));
+          collide(x, z, 2.8, 0.71);
+        }
+        shelf(3.82, -3.53, true);
+        shelf(3.82, -0.74, false);
+        root.add(box(2.45, 0.025, 0.95, navy, 1.6, 0, 3.0), box(1.35, 0.035, 0.1, trim, 1.6, 0.023, 3.38));
+        lights([0xddefff, 0.92], [0xbbdaf5, 0.4], { x: 3, y: 8, z: 5, i: 0.82 });
+        const cooler = new THREE.PointLight(0x84d7ff, 0.9, 6); cooler.position.set(3.7, 2.3, -2.6); root.add(cooler);
+      },
+    },
     lab: { name: '5층 · 수질연구실 501', W: 14, D: 10, spawn: [-5.7, -1.8], build() {
       const g = shell(14, 10, { floor: 0xc9c1b2, wall: 0xd9dcd6, tile: 1, plate: 'CASE 4°C · 도화대 공학2관 5F 수질연구실' }); root.add(g);
       // 창문 (비 오는 오후)
@@ -723,7 +780,7 @@ window.WORLD = (() => {
     const w = o.w || 640, h = o.h || 360;
     try {
       const sc = new THREE.Scene();
-      const built = buildOff(() => (ROOMS[o.set] ? ROOMS[o.set].build() : SETS[o.set]()));
+      const built = buildOff(() => (ROOMS[o.set] ? ROOMS[o.set].build(o.sceneState) : SETS[o.set]()));
       sc.add(built.group);
       if (o.hideNpcs) built.npcs.forEach(n => { n.visible = false; });
       if (o.door === 'open' && built.refs.door) { built.refs.door.visible = false; built.refs.knob.visible = false; built.refs.gap.visible = true; }

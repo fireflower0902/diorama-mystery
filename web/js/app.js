@@ -41,7 +41,7 @@
   const AV = T.avatars || {};
   const pf = (fig, mood) => fig ? W.portrait(fig, mood) : '';
   const photo = key => { const p = (T.photos || {})[key]; return p ? W.snap(Object.assign({ key: 'ph:' + key }, p)) : ''; };
-  const shotOf = (cam, f, i) => W.snap(Object.assign({ key: `cc:${cam.id}:${i}` }, cam.shot, { figs: f.figs || [], door: f.door }));
+  const shotOf = (cam, f, i) => W.snap(Object.assign({ key: `cc:${cam.id}:${i}` }, cam.shot, { figs: f.figs || [], door: f.door, sceneState: f.sceneState }));
 
   /* ───────── 아이콘 ───────── */
   const SPK = '<path d="M4 9.5h3.2L12 5.2v13.6L7.2 14.5H4z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>';
@@ -284,7 +284,7 @@
   function vLock() {
     const fig = C.lock.fig ? pf(C.lock.fig) : '';
     return `<div class="device laptop lockscr"><div class="dbody"><div class="lockbox">${fig ? `<img class="lockav" src="${fig}" alt="">` : `<div class="avatar big">${esc(C.lock.avatar)}</div>`}<b>${esc(C.lock.name)}</b>
-      <form data-form="pw"><input id="pw" type="password" placeholder="암호 입력" autocomplete="off"><button class="btn">↵</button></form>
+      <form data-form="pw"><input id="pw" type="password" placeholder="암호 입력" autocomplete="off"${C.lock.numeric ? ' inputmode="numeric" maxlength="4"' : ''}><button class="btn">↵</button></form>
       <p class="muted">암호 힌트: ${esc(C.lock.hint)}</p><p class="err" id="pwerr"></p></div></div></div>`;
   }
 

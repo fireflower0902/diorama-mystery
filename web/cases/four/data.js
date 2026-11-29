@@ -7,7 +7,7 @@ window.CASE = {
   tagline: '언니, 혹시 나한테 무슨 일 생기면 내 노트북 봐.',
   startClock: { h: 15, m: 20 },
   theme: { wood: 0xa8744a, woodDark: 0x6e4a2e, accent: 0xf2a07b },
-  laptopPasswords: ['dubu0328', '두부0328', 'DUBU0328'],
+  laptopPasswords: ['0328'],
 
   intro: [
     { kicker: '11월 15일 일요일 · 오후 3시 20분', text: '동생 서윤과 연락이 끊긴 지 15시간이 지났다.' },
@@ -103,7 +103,7 @@ Object.assign(window.CASE, {
   dateLabel: '11월 15일 (일)', startRoom: 'lab', player: 'seojin',
   roomNames: { lab: '5층 · 수질연구실 501', lobby: '1층 · 로비와 경비실', b1: '지하 1층 · 복도' },
   floors: [['lab', '5F', '수질연구실'], ['lobby', '1F', '로비 · 경비실'], ['b1', 'B1', '지하 복도 · 시료보관실 · 주차장', 'records']],
-  lock: { panel: 'laptop', name: '한서윤', avatar: '서', fig: 'seoyun', hint: '언니도 아는 거 ㅎㅎ', open: 'lap.chat' },
+  lock: { panel: 'laptop', name: '한서윤', avatar: '서', fig: 'seoyun', hint: '두부가 우리 집에 온 날 · 월일 네 자리 (MMDD)', numeric: true, open: 'lap.chat' },
   keyEvidence: ['e_watch', 'e_watchalt', 'e_cctv_back', 'e_schedmail', 'e_parking', 'e_cloud'],
   howto: '다른 층은 엘리베이터로. 서윤이 어디 있는지 확신이 서면, 그곳에서 김도경 형사에게 연락해 근거를 대자.',
   phoneOwner: '서윤',
@@ -132,7 +132,7 @@ Object.assign(window.CASE, {
     locked: [
       { t: '서윤이가 "비번 알지?"라고 했어. 우리 가족만 아는 거… 가족 단톡방에 뭔가 있었던 것 같은데.', target: 'phone' },
       { t: '책상 위 사진 액자. 두부가 우리 집에 온 날이네. 그날이 언제였더라?', target: 'frame' },
-      { t: '두부, 그리고 내 생일 0328. 서윤이는 비밀번호를 늘 그렇게 만들었지.', target: 'laptop' },
+      { t: '두부를 데려온 날이 내 생일인 3월 28일이었어. 월 두 자리, 일 두 자리니까 0328.', target: 'laptop' },
     ],
     phone: [
       { t: '경찰은 휴대폰이 한강에 갔으니 서윤이도 갔다고 생각해. 서윤이가 몸에 지니던 다른 기기는 없었나?', target: 'laptop', room: 'lab' },
