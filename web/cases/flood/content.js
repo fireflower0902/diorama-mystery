@@ -55,7 +55,7 @@ window.CONTENT = {
     },
     floodPhotoTwo: {
       set: 'floodAlley', cam: [1.7, 2.25, 0.75], look: [2.9, 1.15, -3.0], fov: 48, hideNpcs: true, sceneState: 'archive',
-      figs: [{ id: 'floodFather', over: { extras: ['floodHelmet'] }, at: [2.21, -2.18], ry: 0.55, arms: [-1.05, -0.9] }, { id: 'floodChild', at: [2.46, -1.75], y: 0.57, ry: 0.25 }],
+      figs: [{ id: 'floodFather', over: { extras: ['floodHelmet'] }, at: [2.21, -2.18], ry: 0.06, arms: [-1.05, -0.9] }, { id: 'floodChild', at: [2.81, -1.91], y: 0.50, ry: 0.25 }],
       caption: '2008.07.24 21:15:16 · 다음 컷. 같은 북2 기둥. 헬멧 12번 대원이 바깥에서 아이를 받는다.',
     },
   },

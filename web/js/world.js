@@ -105,7 +105,7 @@ window.WORLD = (() => {
     lights([0xd8f1ef, 0.82], [0xb5d6ed, 0.43], { x: 3, y: 7, z: 5, i: 0.7 });
   }
   function floodSign(text, x, y, z, w = 1.4, color = '#cfddd6', bg = '#223e46') {
-    return plane(w, w / 3.8, textTex([[text, 44, color]], { bg, w: 560, h: 148, pad: 32 }), x, y, z, 0, { glow: 0.28 });
+    return plane(w, w / 3.8, textTex([[text, text.length <= 4 ? 86 : 52, color]], { bg, w: 560, h: 148, pad: 32 }), x, y, z, 0, { glow: 0.28 });
   }
   function floodProp(id, name, x, z, stand, meshes, extra = {}) {
     interact({ id, name, at: [x, z], stand, act: 'examine', my: 1.7, ...extra }, meshes);
@@ -249,7 +249,7 @@ window.WORLD = (() => {
         floodProp('floodFloodExit', '옛 반출구 L-03', 2.86, -3.7, [2.85, -2.70], [
           box(1.2, 1.1, 0.21, archive ? 0x202b2c : 0x6c7976, 2.86, 0.12, -3.66),
           box(1.22, 0.10, 0.27, 0x92978a, 2.86, 0.05, -3.62),
-          floodSign('L-03', 2.86, 1.48, -3.52, 0.78, '#f0d8ac'),
+          floodSign('L-03', 2.86, 1.91, -3.52, 0.78, '#f0d8ac'),
         ], { my: 1.88 });
         for (let n = 0; n < 3; n++) {
           root.add(box(0.4, 0.017, 1.02, 0xa99868, -1.2 + n * 0.68, 0.009, 2.01));
