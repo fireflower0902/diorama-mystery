@@ -4,6 +4,7 @@
   const C = window.CASE, T = window.CONTENT, SC = window.SCENES, AU = window.AUDIO, W = window.WORLD;
   const BRAND = '미니 추리 게임';
   const SAVE_KEY = 'case-' + C.id;
+  document.body.dataset.case = CASE_ID;
   document.title = `${C.title} · ${BRAND}`;
   const narrow = () => innerWidth < 760;
 
@@ -91,6 +92,7 @@
     $('#stageui').className = show ? 'on' : '';
     if (!show) return;
     $('#where').textContent = (C.roomNames || {})[S.room] || '';
+    $('#mission').textContent = C.mission?.(has, S) || '';
   }
   function render() {
     renderHeader(); renderDock(); renderStageUI();
@@ -292,6 +294,12 @@
   function visualHTML(v) {
     if (!v) return '';
     switch (v.kind) {
+      case 'routeplan': return `<figure class="routeplan"><figcaption>${esc(v.title)}</figcaption>${v.levels.map(([level, stops]) => `<div class="route-level"><b>${esc(level)}</b><div>${stops.map((stop, i) => `${i ? '<i aria-label="에서 이어지는">→</i>' : ''}<span>${esc(stop)}</span>`).join('')}</div></div>`).join('')}</figure>`;
+      case 'contactsheet': return `<div class="contactsheet">${v.photos.map(p => {
+        const shot = T.zooms[p.key];
+        const src = W.snap({ ...shot, key: 'contact:' + p.key, w: 480, h: 300 });
+        return `<button data-act="zoom" data-v="${p.key}"><img src="${src}" alt="${esc(shot.caption)}"><span>${esc(p.label)} <b aria-hidden="true">＋</b></span></button>`;
+      }).join('')}</div>`;
       case 'whiteboard': return `<div class="vis wb"><div class="wbin">${v.lines.map(([t, c, s]) => `<p style="color:${c || '#1f3b73'};font-size:${s || 1}em">${esc(t)}</p>`).join('')}</div><i class="mag a"></i><i class="mag b"></i><div class="tray"><i></i><i></i></div></div>`;
       case 'sticky': return `<div class="vis sticky" style="--rot:${v.rot ?? -2}deg;--c:${v.color || '#fff3a0'}"><p>${nl(v.text)}</p></div>`;
       case 'notice': return `<div class="vis notice"><i class="tape l"></i><i class="tape r"></i><h4>${esc(v.title)}</h4><p>${nl(v.text)}</p>${v.foot ? `<em>${esc(v.foot)}</em>` : ''}</div>`;
@@ -367,16 +375,26 @@
     const log = vd.log.map(([r, t]) => r === 'narrator' ? `<p class="vn">${esc(t)}</p>` : `<div class="vl ${r === 'me' ? 'me' : ''}">${roleFig(r) ? `<img src="${pf(roleFig(r))}" alt="">` : '<i></i>'}<div><b>${esc(roleName(r))}</b><p>${esc(t)}</p></div></div>`).join('');
     let ask = '';
     if (vd.done) ask = vd.done.end ? `<button class="btn big" data-act="vdend">${esc(V.endLabel || '결말 보기')} ›</button>` : `<button class="btn big" data-act="vdclose">${esc(vd.done.close === true ? '대화를 끝낸다' : vd.done.close)}</button>`;
-    else if (n.ask === 'evidence') ask = `<div class="vdq">${esc(n.prompt)}</div><div class="evpick">${S.ev.map(id => `<button class="evc ${vd.pick === id ? 'on' : ''}" data-act="vdpick" data-v="${id}"><span>${esc(C.evidence[id].src)}</span><b>${esc(C.evidence[id].title)}</b></button>`).join('')}</div><button class="btn" data-act="vdshow" ${vd.pick ? '' : 'disabled'}>이걸 보여 준다</button>`;
+    else if (n.ask === 'evidence') {
+      const picked = C.evidence[vd.pick];
+      ask = `<div class="vdq">${esc(n.prompt)}</div><div class="evpick">${S.ev.map(id => `<button class="evc ${vd.pick === id ? 'on' : ''}" aria-pressed="${vd.pick === id}" data-act="vdpick" data-v="${id}"><span>${esc(C.evidence[id].src)}</span><b>${esc(C.evidence[id].title)}</b></button>`).join('')}</div>${picked ? `<p class="vdnote">${esc(picked.note)}</p>` : ''}<button class="btn" data-act="vdshow" ${vd.pick ? '' : 'disabled'}>이걸 보여 준다</button>`;
+    }
     else if (n.ask === 'person') ask = `<div class="vdq">${esc(n.prompt)}</div><div class="ppick">${n.people.map(pid => { const p = C.people.find(p => p.id === pid); return `<button class="pc ${vd.pick === pid ? 'on' : ''}" data-act="vdpick" data-v="${pid}">${p.fig ? `<img src="${pf(p.fig)}" alt="">` : ''}<b>${esc(p.name)}</b><span>${esc(p.role)}</span></button>`; }).join('')}</div><button class="btn" data-act="vdshow" ${vd.pick ? '' : 'disabled'}>이 사람이다</button>`;
     else if (n.ask === 'options') ask = `<div class="vdq">${esc(n.prompt || '')}</div><div class="opts">${n.options.map((o, i) => `<button class="opt" data-act="vdopt" data-v="${i}">${esc(o.label)}</button>`).join('')}</div>`;
-    return `<div class="vd"><div class="vdhead"><span>${esc(V.kick || '결론')}</span><b>${esc(V.title)}</b></div><div class="vdlog">${log}</div><div class="vdask">${ask}</div></div>`;
+    return `<div class="vd"><div class="vdhead"><span>${esc(V.kick || '결론')}</span><b>${esc(n.heading || V.title)}</b>${V.allowExit && !vd.done ? '<button class="vdback" data-act="vdclose">조사로 돌아가기</button>' : ''}</div><div class="vdlog">${log}</div><div class="vdask">${ask}</div></div>`;
   }
   function vdAnswer(val) {
     const n = V.nodes[ui.vd.node];
     let ok, say;
     if (n.ask === 'evidence') { ok = n.accept.includes(val); say = fn(n.say, val, C.evidence[val]) || `(${C.evidence[val].title}을(를) 보여 준다)`; }
     else if (n.ask === 'person') { ok = val === n.answer; const p = C.people.find(p => p.id === val); say = fn(n.say, val, p) || `${p.name}이에요.`; }
+    if (!ok && n.retry) {
+      ui.vd.pick = null;
+      ui.vd.log.push(['me', say], ['narrator', n.retry]);
+      AU.sfx('bad');
+      renderOverlay();
+      return;
+    }
     if (n.mark) { S.vres[n.mark] = ok; save(); }
     ui.vd.log.push(['me', say]);
     AU.sfx(ok ? 'insight' : 'bad');
@@ -495,15 +513,25 @@
       }
       case 'hangup': AU.stopSpeak(); AU.sfx('hangup'); ui.sub.call = null; ui.sub.callLog = []; render(); break;
       case 'star': { AU.sfx('tap'); const i = S.star.indexOf(v); if (i >= 0) S.star.splice(i, 1); else S.star.push(v); save(); render(); break; }
-      case 'zoom': AU.sfx('zoom'); if (t.dataset.ev) collect(t.dataset.ev); ui.overlay = { type: 'zoom', v }; render(); break;
+      case 'zoom': AU.sfx('zoom'); if (t.dataset.ev) collect(t.dataset.ev); ui.overlay = { type: 'zoom', v, from: ui.overlay?.type === 'examine' ? ui.overlay : null }; render(); break;
       case 'think': AU.unlock(); think(); break;
       case 'zoomin': W.zoomBy(1.3); break;
       case 'zoomout': W.zoomBy(1 / 1.3); break;
       case 'menu': AU.sfx('tap'); ui.overlay = { type: 'menu' }; render(); break;
       case 'giveup': { const g = C.giveup; AU.sfx('tap'); ui.overlay = { type: 'confirm', title: g.title, text: g.text, ok: g.ok, act: 'confirmend', v: g.end }; render(); break; }
-      case 'close': ui.overlay = null; render(); break;
+      case 'close': ui.overlay = ui.overlay?.from || null; render(); break;
       case 'verdict': AU.sfx('ring'); startVerdict(v || undefined); break;
-      case 'vdpick': AU.sfx('tap'); ui.vd.pick = v; renderOverlay(); break;
+      case 'vdpick': {
+        const list = $('#overlay').querySelector('.evpick');
+        const scroll = list?.scrollTop;
+        AU.sfx('tap');
+        ui.vd.pick = v;
+        renderOverlay();
+        const next = $('#overlay').querySelector('.evpick');
+        if (next) next.scrollTop = scroll || 0;
+        $('#overlay').querySelector('[data-act="vdpick"].on')?.focus({ preventScroll: true });
+        break;
+      }
       case 'vdshow': if (ui.vd.pick) vdAnswer(ui.vd.pick); break;
       case 'vdopt': { const o = V.nodes[ui.vd.node].options[+v]; ui.vd.log.push(['me', o.label]); if (o.flag) { S.flags[o.flag] = true; save(); } AU.sfx('tap'); enterNode(fn(o.next, S)); break; }
       case 'vdclose': AU.stopSpeak(); AU.sfx('hangup'); ui.overlay = null; ui.vd = null; render(); break;

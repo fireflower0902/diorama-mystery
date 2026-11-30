@@ -99,7 +99,164 @@ window.WORLD = (() => {
     interact({ id: 'elev', name: '엘리베이터', at: [x + (ry > 0 ? 0.9 : -0.9), z], act: 'elevator', my: 2.8 }, [frameM, doors, sign]);
   }
 
+  function floodShell(w, d, plate, floor = 0x939b92) {
+    root.add(shell(w, d, { floor, wall: 0x718486, plate, trim: 0x334c50 }));
+    root.add(box(w, 0.14, 0.06, 0x546e6c, 0, 0.54, -d / 2 + 0.04));
+    lights([0xd8f1ef, 0.82], [0xb5d6ed, 0.43], { x: 3, y: 7, z: 5, i: 0.7 });
+  }
+  function floodSign(text, x, y, z, w = 1.4, color = '#cfddd6', bg = '#223e46') {
+    return plane(w, w / 3.8, textTex([[text, 44, color]], { bg, w: 560, h: 148, pad: 32 }), x, y, z, 0, { glow: 0.28 });
+  }
+  function floodProp(id, name, x, z, stand, meshes, extra = {}) {
+    interact({ id, name, at: [x, z], stand, act: 'examine', my: 1.7, ...extra }, meshes);
+  }
+  function floodDoor(id, label, x, z, to, spawn) {
+    floodProp(id, label, x, z, [x, z + 1], [
+      box(1.5, 2.36, 0.13, 0x324f53, x, 0, z),
+      box(0.09, 0.24, 0.06, 0xc2aa7d, x + 0.48, 0.87, z + 0.105),
+      floodSign(label, x, 1.95, z + 0.08, 1.3),
+    ], { act: 'door', to, spawn, my: 2.55 });
+  }
+  function floodShutters(x, z, width, height, color, y = 0) {
+    const meshes = [box(width + 0.12, height + 0.10, 0.17, 0x384e52, x, y, z)];
+    for (let n = 0; n < Math.floor(height / 0.12); n++) {
+      meshes.push(box(width, 0.094, 0.04, color, x, y + 0.05 + n * 0.12, z + 0.105));
+    }
+    return meshes;
+  }
+  function floodLamp(x, z, warm = false) {
+    const tint = warm ? 0xffbd73 : 0xb6f4ee;
+    root.add(box(1.7, 0.085, 0.16, tint, x, 2.65, z, { e: tint, ei: 0.9 }));
+    const p = new THREE.PointLight(tint, warm ? 0.85 : 0.55, 6);
+    p.position.set(x, 2.4, z + 0.18);
+    root.add(p);
+  }
+
   const ROOMS = {
+    floodEntry: {
+      name: '중앙 통로', W: 12, D: 8, spawn: [-3.65, 1.38], backdrop: 0x172b31,
+      build() {
+        floodShell(12, 8, '새온 지하상가 · 중앙 통로', 0x798f90);
+        floodLamp(-3.3, -3.63);
+        floodLamp(2.75, -3.63, true);
+        root.add(floodSign('새온 지하상가', -4.27, 2.91, -3.86, 2.8));
+        root.add(floodSign('새빛세탁', 2.8, 2.75, -3.8, 2.1, '#ffd49b', '#433e3d'));
+        root.add(...floodShutters(2.65, -3.78, 2.36, 2.30, 0x718386));
+        root.add(box(10.05, 0.024, 0.24, 0x638c89, -0.4, 0.004, -0.8));
+        floodDoor('floodToOffice', '방재실', -0.8, -3.76, 'floodOffice', [-4.35, -2.3]);
+        floodDoor('floodToAlley', '북측 골목', 5.15, -3.76, 'floodAlley', [-4.68, -1.95]);
+        floodProp('floodNotice', '철거 전 통행 안내', -4.54, -2.48, [-4.55, -1.51], [
+          box(0.97, 0.68, 0.09, 0xd6cbb2, -4.54, 0.92, -2.48),
+          floodSign('통행 안내', -4.54, 1.28, -2.43, 0.86, '#293d3b', '#d6cbb2'),
+          box(0.07, 0.98, 0.14, 0x344c52, -4.54, 0, -2.5),
+        ]);
+        floodProp('floodShutter', '계단 방화셔터 F-01', -3.12, -3.78, [-3.07, -2.78], [
+          ...floodShutters(-3.12, -3.77, 1.65, 2.20, 0x597172),
+          floodSign('F-01', -3.12, 1.85, -3.62, 0.76, '#ffd59e'),
+          box(1.58, 0.05, 0.04, 0xb48556, -3.12, 0.55, -3.61),
+        ]);
+        floodProp('floodHatch', '새빛세탁 옆 회색 판', 4, -3.75, [4, -2.72], [
+          box(0.76, 1.15, 0.09, 0x858e8b, 4, 0.06, -3.76),
+          box(0.08, 0.17, 0.08, 0x4f5e58, 4.25, 0.56, -3.66),
+          box(0.105, 0.075, 0.07, 0xa9aa96, 3.68, 0.18, -3.66),
+          box(0.105, 0.075, 0.07, 0xa9aa96, 3.68, 0.72, -3.66),
+        ], { my: 1.4 });
+        floodProp('floodMonitor', '출입 CCTV 모니터', -1.8, 1.37, [-1.8, 2.25], [
+          box(1.38, 0.86, 0.66, 0x304953, -1.8, 0, 1.37),
+          box(0.89, 0.47, 0.14, 0x182f36, -1.8, 0.9, 1.2),
+          floodSign('CAM 02', -1.8, 1.13, 1.278, 0.7, '#9ee5dc'),
+        ], { act: 'panel', panel: 'cctv' });
+        collide(-1.8, 1.37, 1.38, 0.66);
+        [0, 1, 2].forEach(i => root.add(box(0.82, 0.11, 0.49, 0x466363, 0.68 + i * 0.85, 0.39, 2.28),
+          box(0.05, 0.38, 0.32, 0x313c3d, 0.34 + 0.85 * i, 0, 2.28)));
+        collide(1.5, 2.28, 2.55, 0.49);
+      },
+    },
+    floodOffice: {
+      name: '방재실', W: 11, D: 8, spawn: [-4.35, -2.3], backdrop: 0x242b2b,
+      build() {
+        floodShell(11, 8, '새온 지하상가 · 방재실', 0x9a9b87);
+        floodLamp(-2, -3.68, true);
+        floodLamp(2.5, -3.68, true);
+        floodDoor('floodOfficeBack', '중앙 통로', -4.35, -3.78, 'floodEntry', [-0.8, -2.68]);
+        root.add(floodSign('새온 지하상가 방재실', 1.75, 2.66, -3.8, 3.5));
+        function bureau(x, z, width) {
+          root.add(box(width, 0.8, 0.83, 0x52635e, x, 0, z),
+            box(width + 0.08, 0.06, 0.9, 0xb7a78a, x, 0.8, z));
+          collide(x, z, width, 0.9);
+        }
+        function paper(id, label, x, z, color, rig = {}) {
+          floodProp(id, label, x, z, [x, z + 0.91], [
+            box(0.49, 0.045, 0.32, color, x, 0.88, z),
+            box(0.29, 0.008, 0.035, 0x5b6960, x, 0.926, z - 0.066),
+          ], { my: 1.32, ...rig });
+        }
+        bureau(-1.5, -3.02, 3.5);
+        paper('floodReport', '최종 사고보고서', -2.62, -2.97, 0xe7d7a9);
+        paper('floodTape', '무전 녹취 원본', -1.51, -2.97, 0xb6d1cc);
+        paper('floodRecords', '설비 일지와 장비표', -0.43, -2.97, 0xcdb58f, { act: 'panel', panel: 'records' });
+        bureau(2.68, -3.02, 3.6);
+        paper('floodIntake', '초기 점검표', 1.36, -2.97, 0xd5b986);
+        paper('floodFollowup', '정정 기록철', 2.62, -2.97, 0xc0a080);
+        paper('floodSection', '세탁소 증축 단면도', 3.97, -2.97, 0x95aab4);
+        bureau(2.28, 1.18, 3.5);
+        paper('floodAlbum', '연속 구조 사진', 1.08, 1.21, 0xe1ddc2);
+        floodProp('floodDraft', '수빈의 노트북', 2.22, 1.22, [2.22, 2.20], [
+          box(0.55, 0.04, 0.36, 0x4e5d62, 2.22, 0.87, 1.22),
+          box(0.54, 0.32, 0.047, 0x324348, 2.22, 0.92, 1.04),
+          floodSign('취재 초안', 2.22, 1.08, 1.067, 0.48, '#cde2d7'),
+        ], { my: 1.4 });
+        floodProp('floodRecorder', '수빈의 녹음기', 3.41, 1.22, [3.41, 2.20], [
+          box(0.22, 0.09, 0.38, 0x273e40, 3.41, 0.88, 1.22),
+          box(0.041, 0.018, 0.044, 0xcd5140, 3.44, 0.97, 1.13, { e: 0x9f2b25, ei: 0.64 }),
+        ], { my: 1.34 });
+        const father = figure('floodFather');
+        father.position.set(-2.64, 0, 0.36);
+        father.rotation.y = 0.33;
+        npcs.push(father);
+        floodProp('floodFather', '아버지 윤태식', -2.64, 0.36, [-1.9, 0.84], [father], { npc: true, my: 2.55 });
+        const carpet = box(3.25, 0.013, 2.25, 0x657d75, -2.3, 0.009, 0.86);
+        root.add(carpet);
+      },
+    },
+    floodAlley: {
+      name: '북측 하역 골목', W: 12, D: 8, spawn: [-4.68, -1.95], backdrop: 0x112229,
+      build(state) {
+        const archive = state === 'archive';
+        floodShell(12, 8, '새온 지하상가 · 북측 하역 골목', 0x566667);
+        floodLamp(2.77, -3.7, true);
+        floodLamp(-3.36, -3.7);
+        floodDoor('floodAlleyBack', '중앙 통로', -4.75, -3.77, 'floodEntry', [5.04, -2.67]);
+        floodProp('floodBarrier', '차수문 C-02', -2.47, -3.53, [-2.47, -2.43], [
+          box(1.92, 0.06, 1.9, 0x303e46, -2.47, 0.006, -2.88),
+          box(1.9, 0.86, 0.16, 0x7f8d89, -2.47, 0, -3.53),
+          floodSign('C-02', -2.47, 0.61, -3.435, 0.69, '#f5d8a2'),
+        ]);
+        floodProp('floodMark', '북측 골목 철거 표지', -0.75, -2.47, [-0.75, -1.54], [
+          box(0.88, 0.67, 0.09, 0xb7ae8a, -0.75, 0.96, -2.47),
+          box(0.08, 0.98, 0.10, 0x34474b, -0.75, 0, -2.5),
+          floodSign('철거 표지', -0.75, 1.29, -2.417, 0.76, '#4b402e', '#c9bc94'),
+        ]);
+        floodProp('floodBin', '03번 세탁물 집하함', 0.8, -1.78, [0.8, -0.8], [
+          box(0.86, 0.71, 0.67, 0x546e67, 0.8, 0, -1.78),
+          box(0.94, 0.08, 0.75, 0x3c5350, 0.8, 0.71, -1.78),
+          floodSign('03', 0.8, 0.47, -1.43, 0.43),
+        ], { my: 1.25 });
+        collide(0.8, -1.78, 0.86, 0.67);
+        root.add(box(0.32, 2.8, 0.30, 0x88958a, 3.84, 0, -3.65),
+          floodSign('북2', 3.84, 2.15, -3.49, 0.49),
+          floodSign('새빛세탁', 2.79, 2.43, -3.77, 1.83, '#f0d09b', '#535146'));
+        floodProp('floodFloodExit', '옛 반출구 L-03', 2.86, -3.7, [2.85, -2.70], [
+          box(1.2, 1.1, 0.21, archive ? 0x202b2c : 0x6c7976, 2.86, 0.12, -3.66),
+          box(1.22, 0.10, 0.27, 0x92978a, 2.86, 0.05, -3.62),
+          floodSign('L-03', 2.86, 1.48, -3.52, 0.78, '#f0d8ac'),
+        ], { my: 1.88 });
+        for (let n = 0; n < 3; n++) {
+          root.add(box(0.4, 0.017, 1.02, 0xa99868, -1.2 + n * 0.68, 0.009, 2.01));
+        }
+        root.add(box(1.75, 0.055, 0.38, 0x3b5355, -3.65, 0.008, 2.32));
+      },
+    },
     nightshop: {
       name: '별밤24 · 매장', W: 11, D: 8, spawn: [1.8, 2.5],
       build(state) {
@@ -468,7 +625,7 @@ window.WORLD = (() => {
       objects = []; colliders = []; markers = []; npcs = []; refs = {}; hovered = null; hidePick(); hlRing = null;
       root = new THREE.Group(); scene.add(root);
       room = ROOMS[id]; room.id = id; room.build();
-      scene.background = new THREE.Color(room.dark ? BG_DARK : BG);
+      scene.background = new THREE.Color(room.backdrop ?? (room.dark ? BG_DARK : BG));
       scene.fog = new THREE.Fog(scene.background, 36, 60);
       player = figure(cb.player || 'seojin');
       const sp = spawn || room.spawn;
@@ -526,7 +683,7 @@ window.WORLD = (() => {
     if (enabled && (kx || kz)) { target = null; pending = null; route = []; hidePick(); const l = Math.hypot(kx, kz); dx = kx / l; dz = kz / l; }
     else if (target) {
       const vx = target[0] - player.position.x, vz = target[1] - player.position.z, dist = Math.hypot(vx, vz);
-      if (dist < 0.12) arrive();
+      if (dist < (route.length ? 0.025 : 0.12)) arrive();
       else {
         dx = vx / dist; dz = vz / dist;
         if (Math.abs(lastDist - dist) < 0.004) stuckT += dt; else stuckT = 0;
@@ -539,8 +696,13 @@ window.WORLD = (() => {
       pan.multiplyScalar(Math.max(0, 1 - dt * 4));
       const stepLen = target ? Math.min(SPEED * dt, Math.hypot(target[0] - player.position.x, target[1] - player.position.z)) : SPEED * dt;
       const nx = player.position.x + dx * stepLen, nz = player.position.z + dz * stepLen;
-      if (!blocked(nx, player.position.z)) player.position.x = nx;
-      if (!blocked(player.position.x, nz)) player.position.z = nz;
+      if (!blocked(nx, nz)) {
+        player.position.x = nx;
+        player.position.z = nz;
+      } else {
+        if (!blocked(nx, player.position.z)) player.position.x = nx;
+        if (!blocked(player.position.x, nz)) player.position.z = nz;
+      }
       const want = Math.atan2(dx, dz);
       let diff = want - player.rotation.y; diff = Math.atan2(Math.sin(diff), Math.cos(diff));
       player.rotation.y += diff * Math.min(1, dt * 12);
@@ -791,6 +953,10 @@ window.WORLD = (() => {
         m.position.set(f.at[0], f.y || 0, f.at[1]); m.rotation.y = f.ry || 0;
         if (f.mood && !f.cat) CHARS.setExpression(m, f.mood);
         if (f.walk && !f.cat) CHARS.animate(m, f.walk, true);
+        if (f.arms && !f.cat) {
+          m.userData.limbs.armL.rotation.x = f.arms[0];
+          m.userData.limbs.armR.rotation.x = f.arms[1];
+        }
         sc.add(m);
       });
       const cam = new THREE.PerspectiveCamera(o.fov || 50, w / h, 0.05, 90);

@@ -128,6 +128,9 @@ window.AUDIO = (() => {
   /* 인물별 목소리: 성별·나이에 맞는 음성을 앞에서부터 찾는다 (맥 / 윈도우·엣지 / 구글 순).
    * 맞는 음성이 없으면 같은 성별 아무 음성, 그것도 없으면 높낮이로 흉내 낸다. */
   const ROLES = {
+    father:    { gender: 'm', names: ['Grandpa', 'GookMin', 'InJoon'], rate: 0.91, pitch: 0.84 },
+    rescue:    { gender: 'm', names: ['Reed', 'Hyunsu', 'InJoon'], rate: 1.0, pitch: 0.95 },
+    subin:     { gender: 'f', names: ['Yuna', '유나', 'SunHi'], rate: 0.99, pitch: 1.12 },
     narrator:  { gender: 'f', names: ['Yuna', '유나', 'SunHi', 'Heami', 'Google'], rate: 0.95, pitch: 1.0 },
     me:        { gender: 'f', names: ['Flo', 'Sandy', 'JiMin', 'SoonBok', 'Yuna'], rate: 1.05, pitch: 1.05 },   // 한서진 (29, 여)
     seoyun:    { gender: 'f', names: ['Shelley', 'Sandy', 'SeoHyeon', 'Yuna'], rate: 1.05, pitch: 1.15 },       // 한서윤 (26, 여)

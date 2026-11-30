@@ -4,6 +4,11 @@
 window.CHARS = (() => {
   THREE.ColorManagement.legacyMode = false; // 색상 코드를 sRGB 그대로 해석 (물 빠진 색 방지)
   const SPEC = {
+    floodHaejin: { name: '윤해진', skin: 0xffdfca, hair: 'bob', hairC: 0x2d252c, body: 'trench', coatC: 0xc19a64, pantsC: 0x3a4549, shoes: 'boots', extras: ['phone', 'scarf'], scarfC: 0x487e78, eye: { iris: '#684730', mood: 'uneasy', brow: 'firm' } },
+    floodSubin: { name: '윤수빈', skin: 0xffe2c9, hair: 'long', hairC: 0x38272b, body: 'puffer', coatC: 0xd18462, pantsC: 0x263e49, shoes: 'black', extras: ['backpack'], eye: { iris: '#635136', mood: 'calm', brow: 'soft' } },
+    floodFather: { name: '윤태식', skin: 0xe9c3a7, hair: 'buzz', hairC: 0x7a7470, body: 'field', coatC: 0x536e6d, pantsC: 0x394752, shoes: 'boots', extras: [], eye: { iris: '#3f3530', mood: 'tired', brow: 'worried' } },
+    floodGuard: { name: '임성철', skin: 0xeac8ad, hair: 'cap', hairC: 0x272d39, body: 'uniform', coatC: 0x263e52, pantsC: 0x343c48, shoes: 'black', extras: ['floodReflector'], eye: { iris: '#493a31', mood: 'calm', brow: 'firm' } },
+    floodChild: { name: '어린 해진', skin: 0xffdec5, hair: 'bob', hairC: 0x352830, body: 'longcoat', coatC: 0x9e5860, pantsC: 0xd1c3b1, shoes: 'black', extras: [], tall: 0.58, wide: 0.78, eye: { iris: '#684730', mood: 'uneasy', brow: 'worried' } },
     seojin: { name: '한서진', skin: 0xffe1cc, hair: 'bob', hairC: 0x2a2224, body: 'trench', coatC: 0xdcc7a4, pantsC: 0x3a3f4a, shoes: 'boots', extras: ['scarf', 'phone'], scarfC: 0x8a2e3c, eye: { iris: '#6b4a3a', mood: 'calm', brow: 'firm' } },
     seoyun: { name: '한서윤', skin: 0xffe4d2, hair: 'long', hairC: 0x231c1e, body: 'puffer', coatC: 0xa3cbe8, pantsC: 0x30343c, shoes: 'sneakers', extras: ['backpack', 'watch', 'keyring'], eye: { iris: '#8a5a3c', mood: 'gentle', brow: 'soft' } },
     prof:   { name: '문혜숙', skin: 0xf7d9c4, hair: 'greybob', hairC: 0x8e8c92, body: 'longcoat', coatC: 0x3d3743, pantsC: 0x2c2a30, shoes: 'loafers', extras: ['glasses', 'chain'], eye: { iris: '#5a5050', mood: 'smile', brow: 'arched' } },
@@ -217,6 +222,25 @@ window.CHARS = (() => {
       x.fillStyle = '#c8f03c'; x.fillRect(0, 0, 256, 160); x.fillStyle = '#1d2a12'; x.textAlign = 'center'; x.font = '800 44px -apple-system, "Apple SD Gothic Neo", sans-serif'; x.fillText('해든빌라', 128, 64); x.font = '800 50px -apple-system, "Apple SD Gothic Neo", sans-serif'; x.fillText('관리실', 128, 128);
       const tx = new THREE.CanvasTexture(cv); tx.encoding = THREE.sRGBEncoding;
       const back = new THREE.Mesh(new THREE.PlaneGeometry(0.22, 0.14), new THREE.MeshStandardMaterial({ map: tx, roughness: 0.7 })); back.position.set(0, 0.4, -0.181); back.rotation.y = Math.PI; fig.add(back);
+    }
+    if (c.extras.includes('floodReflector')) {
+      torso.add(mesh(rbox(0.30, 0.14, 0.05, 0.015), CLOTH(0x38596b), 0, 0.16, 0.141));
+      torso.add(mesh(rbox(0.32, 0.038, 0.051, 0.012), M(0xe6eee6), 0, 0.19, 0.166));
+      torso.add(mesh(rbox(0.32, 0.038, 0.051, 0.012), M(0xe6eee6), 0, 0.19, -0.143));
+    }
+    if (c.extras.includes('floodHelmet')) {
+      const cap = mesh(new THREE.SphereGeometry(0.37, 28, 16, 0, Math.PI * 2, 0, Math.PI / 2), PVC(0xf18c34), 0, 0.067, 0);
+      cap.scale.y = 0.86;
+      head.add(cap, mesh(rbox(0.46, 0.047, 0.17, 0.018), PVC(0xc0662b), 0, 0.07, 0.255));
+      const badge = document.createElement('canvas');
+      badge.width = 128;
+      badge.height = 96;
+      const brush = badge.getContext('2d');
+      brush.fillStyle = '#faf3db'; brush.fillRect(0, 0, 128, 96);
+      brush.fillStyle = '#222'; brush.font = 'bold 70px sans-serif'; brush.fillText('12', 24, 72);
+      const map = new THREE.CanvasTexture(badge);
+      map.encoding = THREE.sRGBEncoding;
+      head.add(mesh(new THREE.PlaneGeometry(0.18, 0.128), new THREE.MeshBasicMaterial({ map }), 0, 0.195, 0.351));
     }
     if (c.extras.includes('toolbag')) handR.add(mesh(rbox(0.16, 0.1, 0.07, 0.02), CLOTH(0x2c4a7a), 0, -0.3, 0.02));
     if (id === 'taeo') { head.rotation.x = 0.12; head.position.z = 0.03; }
