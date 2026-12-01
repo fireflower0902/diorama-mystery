@@ -132,7 +132,128 @@ window.WORLD = (() => {
     root.add(p);
   }
 
+  const grainWood = 0x654839, grainRoof = 0x403c47, grainPaper = 0xc8a87b;
+  function grainShell(w, d, title, floor) {
+    lights([0xe7dafa, 0.64], [0xffdaa4, 0.38], { x: -3, y: 8, z: 6, i: 0.58 });
+    root.add(shell(w, d, { floor, wall: 0x9c8267, trim: grainWood, plate: title }));
+    const back = -d / 2 + 0.16;
+    root.add(box(w, 0.3, 0.48, grainWood, 0, 2.65, back));
+    for (let x = -w / 2 + 0.23; x < w / 2; x += 0.29) {
+      const tile = cyl(0.085, 0.085, 0.62, grainRoof, x, 2.97, back + 0.08);
+      tile.rotation.x = Math.PI / 2 + 0.12;
+      root.add(tile);
+    }
+    for (const x of [-w / 2 + 0.18, 0, w / 2 - 0.18]) {
+      root.add(box(0.15, 2.68, 0.20, grainWood, x, 0, back + 0.04));
+    }
+  }
+  function grainDoor(id, title, x, z, to) {
+    const face = [
+      box(1.48, 2.48, 0.16, grainWood, x, 0, z),
+      box(1.19, 1.92, 0.05, grainPaper, x, 0.22, z + 0.10),
+      floodSign(title, x, 2.22, z + 0.12, 1.48, '#f5dfb9', '#44312b'),
+    ];
+    for (const offset of [-0.38, 0, 0.38]) face.push(box(0.035, 1.93, 0.05, grainWood, x + offset, 0.22, z + 0.14));
+    floodProp(id, title, x, z, [x, z + 0.97], face, {act:'door', to, my:2.53});
+  }
+  function grainDesk(id, title, x, z, paper = grainPaper) {
+    const meshes = [box(1.32, 0.15, 0.72, grainWood, x, 0.56, z),
+      box(0.7, 0.027, 0.46, paper, x - 0.12, 0.72, z),
+      box(0.22, 0.05, 0.17, 0x353036, x + 0.45, 0.72, z - 0.11)];
+    for (const dx of [-0.54, 0.54]) {
+      for (const dz of [-0.26, 0.26]) meshes.push(box(0.10, 0.59, 0.1, grainWood, x + dx, 0, z + dz));
+    }
+    floodProp(id, title, x, z, [x, z + 0.96], meshes, {my:1.02});
+    collide(x, z, 1.32, 0.72);
+  }
+  function grainSack(x, z, tint = 0xaf8556) {
+    const bag = new THREE.Mesh(new THREE.SphereGeometry(0.46, 18, 12), M(tint, {r:0.94}));
+    bag.scale.set(0.74, 1.15, 0.81);
+    bag.position.set(x, 0.48, z);
+    bag.castShadow = true;
+    return [bag, cyl(0.11, 0.15, 0.11, tint, x, 0.92, z), cyl(0.115, 0.11, 0.024, 0x4b586a, x, 0.92, z)];
+  }
+  function grainNpc(id, name, figId, x, z) {
+    const model = figure(figId);
+    model.position.set(x, 0, z);
+    floodProp(id, name, x, z, [x, z + 0.88], [model], {npc:true, my:2.06});
+    npcs.push(model);
+    collide(x, z, 0.64, 0.62);
+  }
+  function grainLantern(x, z) {
+    root.add(cyl(0.13, 0.20, 0.27, 0xd79853, x, 2.56, z, {e:0xdf8238, ei:1.1}));
+    const lamp = new THREE.PointLight(0xffaf62, 0.78, 5);
+    lamp.position.set(x, 2.50, z + 0.12);
+    root.add(lamp);
+  }
+
   const ROOMS = {
+    grainYard: {
+      name:'곡식 창고', W:11.6, D:7.8, spawn:[-3.8,1.55], backdrop:0x2e2430, fixedOverview:true,
+      build() {
+        grainShell(11.6, 7.8, '온재현 · 곡식 창고', 0x967958);
+        grainDoor('grainToMarket','장터',-4.65,-3.59,'grainMarket');
+        grainDoor('grainToOffice','문서방',4.7,-3.59,'grainOffice');
+        grainLantern(-2.4,-3.24);
+        grainLantern(3.35,-3.24);
+        for (let i = 0; i < 4; i++) root.add(...grainSack(-3.71 + i * 0.7, -1.75), ...grainSack(-3.71 + i * 0.7, -2.58, 0xc39b69));
+        collide(-2.66, -2.16, 2.78, 1.54);
+        grainDesk('grainSample','됫박과 체',-2.18,0.31);
+        root.add(cyl(0.28, 0.29, 0.10, 0xc1985d, -2.33, 0.73, 0.31),
+          cyl(0.22, 0.22, 0.018, 0x60452e, -2.33, 0.84, 0.31));
+        grainDesk('grainArchive','지난가을 인계함',0.04,-2.65,0xb28659);
+        root.add(box(0.63, 0.35, 0.41, 0x816046, 0, 0.72, -2.65),
+          box(0.09, 0.04, 0.40, 0xc4b589, 0, 1.08, -2.65));
+        grainDesk('grainCharge','첫 조사 보고',0.47,0.6);
+        grainNpc('grainSee','복례 · 창고 뒤뜰','grainWitness',3.84,-0.61);
+        for (let i = 0; i < 3; i++) root.add(box(1.30, 0.15 + i * 0.12, 0.40, grainWood, 2.28, 0, -2.06 - i * 0.36));
+        root.add(box(0.2, 1.25, 0.85, grainWood, 3.11, 0, -2.48),
+          box(1.34, 1.73, 0.14, grainWood, 2.28, 0.38, -3.58),
+          box(0.47, 0.09, 0.08, 0x4e4142, 2.56, 0.95, -3.47));
+        collide(2.47, -2.67, 1.91, 1.32);
+      },
+    },
+    grainMarket: {
+      name:'장터와 골목', W:11.6, D:7.8, spawn:[-3.9,1.55], backdrop:0x332737, fixedOverview:true,
+      build() {
+        grainShell(11.6,7.8,'온재현 · 장터',0x9e7860);
+        grainDoor('grainMarketBack','곡식 창고',-4.65,-3.59,'grainYard');
+        grainLantern(-2.7,-3.14);
+        grainLantern(3.1,-3.17);
+        grainNpc('grainBrother','순라 대기처 · 도윤','grainDoyun',-4.03,-0.68);
+        grainDesk('grainShop','곡물전 매매표',-1.07,-2.12);
+        const sacks = [-2.28,-1.60,-0.92].flatMap(x => grainSack(x,-3.05,0xb18c57));
+        floodProp('grainBags','돌아온 보리 자루',-2.00,-3.00,[-2.38,-1.91],sacks,{my:1.24});
+        collide(-1.60,-3.05,2.1,0.72);
+        grainDesk('grainReceipt','주민 영수증',0.5,0.13);
+        grainDesk('grainPurse','전당포 수취증',3.47,0.08);
+        grainNpc('grainHear','떡집 · 옥분','grainOkbun',3.82,-2.23);
+        for (const x of [0.18,1.38,2.58,3.78]) {
+          root.add(box(1.15, 0.2, 0.70, 0xa37862, x, 0.0, -3.35),
+            box(1.15, 0.16, 0.70, 0x92705a, x, 0.2, -3.35));
+        }
+        root.add(cyl(0.34, 0.23, 0.34, 0x52413b, 4.66, 0.09, -2.37));
+      },
+    },
+    grainOffice: {
+      name:'문서방', W:11.6, D:7.8, spawn:[-3.9,1.55], backdrop:0x30262e, fixedOverview:true,
+      build() {
+        grainShell(11.6,7.8,'온재현 · 문서방',0x917451);
+        grainDoor('grainOfficeBack','곡식 창고',-4.65,-3.59,'grainYard');
+        for (const x of [-2.6,0.1,2.7]) {
+          grainLantern(x,-3.25);
+          for (let i = 0; i < 7; i++) {
+            root.add(box(0.19, 0.48 + 0.08 * (i % 3), 0.23, i % 2 ? 0xa89065 : 0x8e7052, x - 0.67 + i * 0.21, 1.3, -3.48));
+          }
+          root.add(box(1.64, 0.11, 0.35, grainWood, x, 1.19, -3.48));
+        }
+        grainDesk('grainNotebook','한 노인의 인계 수첩',-2.51,-1.63);
+        grainDesk('grainLedger','올해 정산 장부',0.55,-1.63);
+        grainDesk('grainExam','검시와 순라 문서',-1.48,0.81);
+        grainNpc('grainJudge','송 검관','grainJudge',3.85,-1.86);
+      },
+    },
+
     floodEntry: {
       name: '중앙 통로', W: 12, D: 8, spawn: [-3.65, 1.38], backdrop: 0x172b31,
       build() {
@@ -661,7 +782,7 @@ window.WORLD = (() => {
   function camTarget(out) {
     if (!room || !player) return out.set(0, 0.4, -0.6);
     const k = THREE.MathUtils.clamp((zoom - 1) / 0.6, 0, 1);
-    const bx = THREE.MathUtils.clamp(player.position.x * 0.25, -room.W / 6, room.W / 6), bz = -0.6;
+    const bx = room.fixedOverview ? 0 : THREE.MathUtils.clamp(player.position.x * 0.25, -room.W / 6, room.W / 6), bz = -0.6;
     out.set(bx + (player.position.x - bx) * k + pan.x, 0.4, bz + (player.position.z - bz) * k + pan.z);
     const lx = room.W / 2 * (1 - 1 / zoom) + 0.5, lz = room.D / 2 * (1 - 1 / zoom) + 0.5;
     out.x = THREE.MathUtils.clamp(out.x, -lx, lx); out.z = THREE.MathUtils.clamp(out.z, -lz - 0.6, lz - 0.6);
@@ -891,7 +1012,7 @@ window.WORLD = (() => {
     clock = new THREE.Clock(); raycaster = new THREE.Raycaster(); mouse = new THREE.Vector2();
     resize(); addEventListener('resize', resize);
     if (window.ResizeObserver) new ResizeObserver(resize).observe(container);
-    if (matchMedia('(pointer: coarse)').matches) { zoom = zoomGoal = 1.55; }
+    if (matchMedia('(pointer: coarse)').matches) { zoom = zoomGoal = callbacks.mobileZoom ?? 1.55; }
     const cv = renderer.domElement;
     cv.addEventListener('pointerdown', onDown);
     cv.addEventListener('pointermove', onPMove);

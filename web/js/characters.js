@@ -4,6 +4,13 @@
 window.CHARS = (() => {
   THREE.ColorManagement.legacyMode = false; // 색상 코드를 sRGB 그대로 해석 (물 빠진 색 방지)
   const SPEC = {
+    grainSeorin: { name: '서린', skin: 0xffdfbe, hair: 'short', hairC: 0x2e2528, body: 'hanbok', coatC: 0xbfaab0, pantsC: 0x4b576d, shoes: 'black', extras: ['grainBraid'], eye: { iris: '#55382d', mood: 'calm', brow: 'firm' } },
+    grainDoyun: { name: '도윤', skin: 0xe7bf9c, hair: 'short', hairC: 0x2e2528, body: 'hanbok', coatC: 0xb4936b, pantsC: 0x575363, shoes: 'black', extras: ['grainTie'], eye: { iris: '#55382d', mood: 'uneasy', brow: 'worried' } },
+    grainJudge: { name: '송 검관', skin: 0xe0bb9d, hair: 'short', hairC: 0x302831, body: 'hanbok', coatC: 0x486259, pantsC: 0x303336, shoes: 'black', extras: ['grainHat','mustache'], eye: { iris: '#493328', mood: 'sharp', brow: 'firm' } },
+    grainClerk: { name: '신필', skin: 0xeacaad, hair: 'short', hairC: 0x352a30, body: 'hanbok', coatC: 0x76473f, pantsC: 0x423538, shoes: 'black', extras: ['grainTie'], eye: { iris: '#54362d', mood: 'uneasy', brow: 'worried' } },
+    grainWitness: { name: '복례', skin: 0xe8bd96, hair: 'short', hairC: 0x302a2b, body: 'hanbok', coatC: 0xb18b59, pantsC: 0x65536b, shoes: 'black', extras: ['grainBraid'], eye: { iris: '#543b2d', mood: 'calm', brow: 'soft' } },
+    grainOkbun: { name: '옥분', skin: 0xe8bd96, hair: 'short', hairC: 0x302a2b, body: 'hanbok', coatC: 0x864d4e, pantsC: 0x676859, shoes: 'black', extras: ['grainBraid'], eye: { iris: '#543b2d', mood: 'tired', brow: 'soft' } },
+
     floodHaejin: { name: '윤해진', skin: 0xffdfca, hair: 'bob', hairC: 0x2d252c, body: 'trench', coatC: 0xc19a64, pantsC: 0x3a4549, shoes: 'boots', extras: ['phone', 'scarf'], scarfC: 0x487e78, eye: { iris: '#684730', mood: 'uneasy', brow: 'firm' } },
     floodSubin: { name: '윤수빈', skin: 0xffe2c9, hair: 'long', hairC: 0x38272b, body: 'puffer', coatC: 0xd18462, pantsC: 0x263e49, shoes: 'black', extras: ['backpack'], eye: { iris: '#635136', mood: 'calm', brow: 'soft' } },
     floodFather: { name: '윤태식', skin: 0xe9c3a7, hair: 'buzz', hairC: 0x7a7470, body: 'field', coatC: 0x536e6d, pantsC: 0x394752, shoes: 'boots', extras: [], eye: { iris: '#3f3530', mood: 'tired', brow: 'worried' } },
@@ -135,6 +142,12 @@ window.CHARS = (() => {
     if (c.body === 'puffer') {
       for (let i = 0; i < 4; i++) { const p = mesh(sph(1, 22, 14), coat, 0, 0.04 + i * 0.09, 0); p.scale.set(0.2 - i * 0.012, 0.065, 0.18 - i * 0.01); torso.add(p); }
       torso.add(mesh(cyl(0.11, 0.13, 0.07), coat, 0, 0.33, 0));
+    } else if (c.body === 'hanbok') {
+      torso.add(mesh(cyl(0.139, 0.225, 0.29), pants, 0, -0.002, 0));
+      torso.add(mesh(cyl(0.125, 0.162, 0.205), coat, 0, 0.225, 0));
+      const collar = mesh(rbox(0.027, 0.173, 0.035, 0.006), CLOTH(0xeee0c7), 0.018, 0.254, 0.132);
+      collar.rotation.z = 0.62;
+      torso.add(collar, mesh(rbox(0.061, 0.029, 0.023, 0.007), coat, 0.059, 0.181, 0.153));
     } else if (c.body === 'trench' || c.body === 'longcoat') {
       torso.add(mesh(cyl(0.13, 0.19, 0.36), coat, 0, 0.16, 0));
       if (c.body === 'trench') { const belt = mesh(new THREE.TorusGeometry(0.16, 0.014, 8, 26), CLOTH(0xb59a74)); belt.rotation.x = Math.PI / 2; belt.position.y = 0.17; torso.add(belt); }
@@ -243,6 +256,23 @@ window.CHARS = (() => {
       head.add(mesh(new THREE.PlaneGeometry(0.18, 0.128), new THREE.MeshBasicMaterial({ map }), 0, 0.195, 0.351));
     }
     if (c.extras.includes('toolbag')) handR.add(mesh(rbox(0.16, 0.1, 0.07, 0.02), CLOTH(0x2c4a7a), 0, -0.3, 0.02));
+    if (c.extras.includes('grainBraid')) {
+      for (let i = 0; i < 4; i++) {
+        const braid = mesh(sph(0.062 - 0.007 * i, 12, 8), hairM, 0.055, -0.02 - 0.074 * i, -0.255 + 0.026 * i);
+        braid.scale.y = 1.3;
+        head.add(braid);
+      }
+      head.add(mesh(sph(0.032, 12, 8), CLOTH(0x994840), 0.055, -0.266, -0.18));
+    }
+    if (c.extras.includes('grainTie')) {
+      head.add(mesh(sph(0.11, 14, 10), hairM, 0, 0.326, -0.03));
+      head.add(mesh(cyl(0.101, 0.101, 0.025), CLOTH(0xa19170), 0, 0.3, -0.03));
+    }
+    if (c.extras.includes('grainHat')) {
+      const hat = M(0x24232c, { r: 0.74 });
+      head.add(mesh(cyl(0.384, 0.384, 0.021, 40), hat, 0, 0.236, 0));
+      head.add(mesh(cyl(0.146, 0.169, 0.188, 24), hat, 0, 0.325, 0));
+    }
     if (id === 'taeo') { head.rotation.x = 0.12; head.position.z = 0.03; }
 
     const shd = new THREE.Mesh(new THREE.CircleGeometry(0.28, 24), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.18, depthWrite: false }));

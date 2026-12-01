@@ -566,3 +566,16 @@ body[data-case="flood"] #where {
 .vdback { margin-left: auto; padding: 6px 9px; border: 1px solid #9b8e72; border-radius: 5px; background: transparent; color: inherit; font-size: 11px; }
 
 .vdnote { margin: 4px 0; padding: 9px 12px; border-inline-start: 2px solid var(--accent, #74bcad); line-height: 1.5; }
+
+/* 온재현 · 먹과 한지 */
+body[data-case="granary"] .clock { color: #f4d9a8; }
+body[data-case="granary"] .vdhead { background: #3d302b; color: #fff2da; }
+.grain-paper { padding: 17px 19px; border: 1px solid #b79263; border-radius: 2px; background: repeating-linear-gradient(174deg,#eddbb2 0 6px,#efdeb7 7px 9px); color: #402d21; box-shadow: inset 0 0 19px #b07e3a44; }
+.grain-paper h4 { margin: 0 0 12px; padding-bottom: 7px; border-bottom: 1px solid #8f6c4d; font-family: "Nanum Myeongjo", Georgia, serif; font-size: 1.09rem; }
+.grain-paper p { margin: 0; line-height: 1.7; }
+.grain-paper footer { margin-top: 11px; color: #674238; font-size: .8rem; }
+.grain-tray { position: relative; margin: 8px 0; min-height: 170px; display: grid; justify-items: center; padding: 10px; background: radial-gradient(ellipse at center,#7f5c40,#442e30); color: #fff2d4; border-radius: 6px; }
+.grain-sieve { position: relative; width: 136px; aspect-ratio: 1; border-radius: 50%; border: 8px solid #d0a164; box-shadow: 0 8px 12px #261512a0, inset 0 0 13px #4c311e; background: repeating-linear-gradient(43deg,#5f4b35cc 0 1px,transparent 1px 4px),repeating-linear-gradient(133deg,#37291d 0 1px,#a88758 1px 4px); }
+.grain-sieve i { position: absolute; left: var(--x); top: var(--y); transform: rotate(var(--r)); width: 10px; height: 4px; border: 1px solid #f2ca77; border-radius: 60%; background: #8f6b38; }
+.grain-scoop { position: absolute; right: calc(50% - 111px); top: 82px; width: 40px; height: 33px; border: 5px solid #b99266; background: #4e392a; transform: rotate(21deg); box-shadow: 0 4px 8px #2c1b18; }
+.grain-tray figcaption { margin-top: 8px; font-size: .8rem; }

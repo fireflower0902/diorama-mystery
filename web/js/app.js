@@ -33,6 +33,7 @@
   const stage = () => C.stage(has, S);
   const ctx = () => ({ records: !!S.flags.records, has, hasEv: has, unlocked: !!S.flags.unlocked, flags: S.flags });
   function clockText() {
+    if (!C.startClock) return C.dateLabel;
     const total = C.startClock.h * 60 + C.startClock.m + Math.floor((S.elapsed + (Date.now() - tickStart) / 1000) / 60);
     const h = Math.floor(total / 60) % 24, m = total % 60;
     return `${C.dateLabel} ${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
@@ -83,7 +84,7 @@
     const ur = unreadThreads(), nudge = Date.now() - lastProgress > 100000;
     $('#dock').innerHTML = `
       <button class="dk" data-act="open" data-v="board"><span class="ic">${ICON.file}${S.newEv.length ? '<i class="dot"></i>' : ''}</span><em>사건 파일</em></button>
-      <button class="dk phone ${ur ? 'ring' : ''}" data-act="open" data-v="phone"><span class="ic">${ICON.phone}${ur ? `<i class="badge">${ur}</i>` : ''}</span><em>내 휴대폰</em></button>
+      ${PANELS.phone ? `<button class="dk phone ${ur ? 'ring' : ''}" data-act="open" data-v="phone"><span class="ic">${ICON.phone}${ur ? `<i class="badge">${ur}</i>` : ''}</span><em>내 휴대폰</em></button>` : ''}
       <button class="dk think ${nudge ? 'nudge' : ''}" data-act="think"><span class="ic">${ICON.think}</span><em>생각하기</em></button>`;
     $('#where').textContent = (C.roomNames || {})[S.room] || '';
   }
@@ -294,6 +295,13 @@
   function visualHTML(v) {
     if (!v) return '';
     switch (v.kind) {
+      case 'inkpaper': return `<div class="grain-paper"><h4>${esc(v.title)}</h4><p>${nl(v.text)}</p>${v.foot ? `<footer>${esc(v.foot)}</footer>` : ''}</div>`;
+      case 'graintray': {
+        const label = v.sifted ? '체에 남은 속 빈 벼 껍질' : v.old ? '봉인된 인계 견본' : '체와 빈 됫박';
+        return `<figure class="grain-tray ${v.sifted ? 'sifted' : ''}" aria-label="${label}">
+          <div class="grain-sieve" aria-hidden="true">${v.sifted ? Array.from({length: 35}, (_, i) => `<i style="--x:${18 + i * 37 % 63}%;--y:${17 + i * 29 % 67}%;--r:${i * 47 % 180}deg"></i>`).join('') : ''}</div>
+          <span class="grain-scoop" aria-hidden="true"></span><figcaption>${label}</figcaption></figure>`;
+      }
       case 'routeplan': return `<figure class="routeplan"><figcaption>${esc(v.title)}</figcaption>${v.levels.map(([level, stops]) => `<div class="route-level"><b>${esc(level)}</b><div>${stops.map((stop, i) => `${i ? '<i aria-label="에서 이어지는">→</i>' : ''}<span>${esc(stop)}</span>`).join('')}</div></div>`).join('')}</figure>`;
       case 'contactsheet': return `<div class="contactsheet">${v.photos.map(p => {
         const shot = T.zooms[p.key];
@@ -520,6 +528,15 @@
       case 'menu': AU.sfx('tap'); ui.overlay = { type: 'menu' }; render(); break;
       case 'giveup': { const g = C.giveup; AU.sfx('tap'); ui.overlay = { type: 'confirm', title: g.title, text: g.text, ok: g.ok, act: 'confirmend', v: g.end }; render(); break; }
       case 'close': ui.overlay = ui.overlay?.from || null; render(); break;
+      case 'examinestep': {
+        const step = T.examineSteps?.[v];
+        if (!step || ui.overlay?.type !== 'examine' || ui.overlay.id !== step.object) break;
+        collect(step.evidence);
+        const observation = T.examine[step.object](ctx());
+        if (observation.lines) AU.speakSeq(observation.lines.map(([, line]) => [line, 'narrator']));
+        render();
+        break;
+      }
       case 'verdict': AU.sfx('ring'); startVerdict(v || undefined); break;
       case 'vdpick': {
         const list = $('#overlay').querySelector('.evpick');
@@ -590,6 +607,7 @@
 
   function markSeen(id) { if (!S.seen.includes(id)) { S.seen.push(id); save(); } }
   W.init($('#world'), {
+    mobileZoom: C.mobileZoom,
     player: C.player || 'seojin',
     isSeen: id => S.seen.includes(id),
     onRoom: (id) => { S.room = id; save(); renderDock(); renderStageUI(); },

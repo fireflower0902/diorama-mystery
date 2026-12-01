@@ -4,6 +4,7 @@ window.CASE_LIST = [
   { id: 'room', save: 'mochi', thumb: 'img/case-room.jpg', title: '모찌는 어디에', tag: '출장에서 돌아오니, 고양이가 사라졌다.', minutes: '10~15분', level: '쉬움', where: '자취방과 복도' },
   { id: 'night', save: 'night-shift', thumb: 'img/case-night.jpg', title: '새벽 2시 17분', tag: '야간 편의점에서 사라진 입금 봉투. 방금 나간 손님은 빈손이었다.', minutes: '10~15분', level: '쉬움', where: '별밤24 편의점' },
   { id: 'flood', save: 'below-waterline', thumb: 'img/case-flood.jpg', title: '침수선 아래', tag: '철거 전날 사라진 동생. 18년 전 침수 사고의 기록이 구조의 실마리가 된다.', minutes: '30~45분', level: '어려움', where: '옛 지하상가와 하역 골목' },
+  { id: 'granary', save: 'empty-granary', thumb: 'img/case-granary.jpg', title: '빈 창고의 밤', tag: '조선의 곡식 창고에서 사람이 죽었다. 도둑을 자처한 동생의 말은 장부와 맞지 않는다.', minutes: '25~40분', level: '보통', where: '조선 · 온재현 관아와 장터' },
 ];
 window.CASE_ID = (() => {
   const q = new URLSearchParams(location.search).get('case');
